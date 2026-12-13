@@ -2,19 +2,19 @@ import styles from "../page.module.css";
 import { PlaceholderLink } from "./Shared";
 
 const headerLinks = [
-  "Utdanningstilbud",
-  "For elever",
-  "Om skolen",
-  "Kontakt oss",
+  { label: "Utdanningstilbud", href: "/ressurser" },
+  { label: "For elever", href: "#" },
+  { label: "Om skolen", href: "#" },
+  { label: "Kontakt oss", href: "#" },
 ];
 
 export default function HeaderCategories() {
   return (
     <nav className={styles.headerNav} aria-label="Hovedmeny">
       <ul className={styles.headerNavLinks}>
-        {headerLinks.map((label) => (
+        {headerLinks.map(({ label, href }) => (
           <li key={label}>
-            <PlaceholderLink>{label}</PlaceholderLink>
+            <PlaceholderLink href={href}>{label}</PlaceholderLink>
           </li>
         ))}
       </ul>

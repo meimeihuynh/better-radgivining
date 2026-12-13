@@ -1,0 +1,240 @@
+.portal {
+  --forest: #0c4e3e;
+  --green: #158253;
+  --pale: #f3f8f4;
+  --border: #d7e3da;
+  --muted: #52655d;
+  min-height: 650px;
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 48px 40px 80px;
+  color: #17352d;
+}
+
+.portalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.portalHeader h1 {
+  margin: 0;
+  color: var(--forest);
+  font-size: 38px;
+  letter-spacing: -0.03em;
+}
+
+.portalHeader p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.sectionTitle {
+  margin: 28px 0 12px;
+  color: var(--forest);
+  font-size: 22px;
+}
+
+.card,
+.messageCard {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  color: var(--forest);
+  font-size: 18px;
+}
+
+.card p,
+.messageCard p {
+  margin: 5px 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--forest);
+  background: var(--pale);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.actionRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.approveButton,
+.rejectButton,
+.portalLogout,
+.secondaryButton {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--forest);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.approveButton,
+.portalLogout {
+  color: #fff;
+  background: var(--forest);
+}
+
+.rejectButton,
+.secondaryButton {
+  color: var(--forest);
+  background: #fff;
+}
+
+.approveButton:disabled,
+.rejectButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.errorText {
+  margin: 10px 0 0;
+  color: #a32626;
+  font-weight: 700;
+}
+
+.dialog {
+  width: min(520px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #17352d;
+  background: #fff;
+}
+
+.dialog::backdrop {
+  background: rgb(6 30 24 / 65%);
+}
+
+.dialog form {
+  display: grid;
+  gap: 14px;
+}
+
+.dialog h2 {
+  color: var(--forest);
+  font-size: 24px;
+}
+
+.dialog p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.dialog label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dialog input,
+.dialog textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #82958b;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.optionalLabel {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.empty {
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--pale);
+}
+
+.messages {
+  display: grid;
+  gap: 10px;
+}
+
+.history {
+  display: grid;
+  gap: 8px;
+}
+
+.historyItem {
+  padding: 14px 16px;
+  border-left: 3px solid var(--green);
+  background: var(--pale);
+}
+
+.historyItem p {
+  margin: 5px 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.historyItem time,
+.messageCard time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.messageMeta {
+  color: var(--green) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.messageCard .secondaryButton {
+  margin-top: 14px;
+}
+
+.unread {
+  border-left: 4px solid var(--green);
+}
+
+@media (max-width: 700px) {
+  .portal {
+    padding: 32px 16px 56px;
+  }
+
+  .portalHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .portalHeader h1 {
+    font-size: 30px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

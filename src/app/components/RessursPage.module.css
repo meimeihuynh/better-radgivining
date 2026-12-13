@@ -1,0 +1,189 @@
+.main {
+  --forest: #0c4e3e;
+  --green: #158253;
+  --pale: #f3f8f4;
+  --border: #d7e3da;
+  --muted: #52655d;
+  color: #17352d;
+  background: #fff;
+}
+
+.container {
+  width: min(100%, 1360px);
+  margin: 0 auto;
+  padding: 48px 40px 80px;
+}
+
+.header {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--forest);
+  font-size: clamp(38px, 5vw, 56px);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.header > p:last-child {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.eyebrow,
+.category {
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+}
+
+.tools {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--pale);
+}
+
+.search {
+  display: grid;
+  gap: 7px;
+  max-width: 620px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.search input {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #82958b;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.search input:focus-visible,
+.filters button:focus-visible,
+.card a:focus-visible {
+  outline: 3px solid #f0c75e;
+  outline-offset: 3px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.filters button {
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--forest);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filters .activeFilter {
+  border-color: var(--forest);
+  color: #fff;
+  background: var(--forest);
+}
+
+.resultCount {
+  margin: 20px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.category {
+  margin: 0 0 10px;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--forest);
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.description {
+  margin: 10px 0 20px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--forest);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.empty {
+  padding: 28px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  background: var(--pale);
+}
+
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .container {
+    padding: 32px 16px 56px;
+  }
+
+  .header h1 {
+    font-size: 38px;
+  }
+
+  .tools {
+    padding: 16px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 0;
+  }
+}

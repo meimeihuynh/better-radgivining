@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "../page.module.css";
 
-export function PlaceholderLink({ children, className }) {
+export function PlaceholderLink({ children, className, href = "#" }) {
   return (
-    <Link className={className} href="#">
+    <Link className={className} href={href}>
       {children}
     </Link>
   );

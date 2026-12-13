@@ -6,6 +6,7 @@ import HeaderTop from "./components/HeaderTop";
 import MainContent from "./components/MainContent";
 import SiteFooter from "./components/SiteFooter";
 import advisors from "./data/advisors";
+import { hentBruker } from "@/lib/auth";
 
 const pageLinks = [
   "Forsiden",
@@ -15,7 +16,9 @@ const pageLinks = [
   "Utdannings- og yrkesrådgiver",
 ];
 
-export default function Home() {
+export default async function Home() {
+  const bruker = await hentBruker();
+
   return (
     <div className={styles.page}>
       <a className={styles.skipLink} href="#main-content">
@@ -26,7 +29,7 @@ export default function Home() {
         <HeaderCategories />
       </header>
       <Breadcrumbs pageLinks={pageLinks} />
-      <MainContent advisors={advisors} />
+      <MainContent advisors={advisors} bruker={bruker} />
       <SiteFooter />
       <BackToTop />
     </div>

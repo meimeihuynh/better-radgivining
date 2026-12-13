@@ -90,6 +90,52 @@
   gap: 32px;
 }
 
+.accountLink,
+.inboxLink,
+.loginButton {
+  color: var(--deep-green);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.accountLink:hover,
+.inboxLink:hover,
+.loginButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.loginButton {
+  padding: 10px 16px;
+  border: 2px solid var(--deep-green);
+  border-radius: 4px;
+}
+
+.loginButton:hover {
+  color: #fff;
+  background: var(--deep-green);
+  text-decoration: none;
+}
+
+.inboxLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.inboxBadge {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: #a22525;
+  font-size: 12px;
+}
+
 .headerPopover {
   position: relative;
 }

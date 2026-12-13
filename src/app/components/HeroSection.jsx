@@ -1,7 +1,7 @@
 import styles from "./MainContent.module.css";
 import BookingDialog from "./BookingDialog";
 
-export default function HeroSection({ advisors }) {
+export default function HeroSection({ advisors, bruker }) {
   return (
     <section className={styles.hero} aria-labelledby="page-heading">
       <div className={styles.heroCopy}>
@@ -15,7 +15,7 @@ export default function HeroSection({ advisors }) {
           neste steg for deg.
         </p>
         <div className={styles.heroActions}>
-          <BookingDialog advisors={advisors} />
+          <BookingDialog advisors={advisors} bruker={bruker} />
           <a className={styles.secondaryLink} href="#radgivere">
             Se rådgiverne
           </a>

@@ -1,14 +1,21 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./MainContent.module.css";
 
-export default function BookingDialog({ advisors }) {
+export default function BookingDialog({ advisors, bruker }) {
+  const router = useRouter();
   const dialogRef = useRef(null);
   const [formError, setFormError] = useState("");
+  const [suksess, setSuksess] = useState("");
+  const [laster, setLaster] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setFormError("");
+    setSuksess("");
+    setLaster(true);
 
     const formData = new FormData(event.currentTarget);
     const advisorEmail = formData.get("advisor");
@@ -16,20 +23,43 @@ export default function BookingDialog({ advisors }) {
 
     if (!advisor) {
       setFormError("Velg en rådgiver før du sender forespørselen.");
+      setLaster(false);
       return;
     }
 
-    const message = [
-      `Navn: ${formData.get("name")}`,
-      `Klasse: ${formData.get("class")}`,
-      `Ønsker å snakke om: ${formData.get("topic")}`,
-      "",
-      `Melding: ${formData.get("message") || "Jeg ønsker å avtale en samtale."}`,
-    ].join("\n");
-    const subject = encodeURIComponent("Forespørsel om samtale");
-    const body = encodeURIComponent(message);
+    const response = await fetch("/api/foresporsler", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        navn: formData.get("name"),
+        klasse: formData.get("class"),
+        emne: formData.get("topic"),
+        melding: formData.get("message"),
+        radgiverEpost: advisorEmail,
+        dato: formData.get("date"),
+        tid: formData.get("time"),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    setLaster(false);
+    if (!response.ok) {
+      setFormError(result.feil || "Kunne ikke sende forespørselen.");
+      return;
+    }
+    setSuksess("Forespørselen er sendt. Den vises under Mine avtaler.");
+    event.currentTarget.reset();
+  }
 
-    window.location.href = `mailto:${advisor.email}?subject=${subject}&body=${body}`;
+  function åpneSkjema() {
+    if (!bruker) {
+      router.push("/logg-inn");
+      return;
+    }
+    if (bruker.rolle !== "elev") {
+      setFormError("Kun elever kan sende timeforespørsler.");
+      return;
+    }
+    dialogRef.current?.showModal();
   }
 
   return (
@@ -37,9 +67,9 @@ export default function BookingDialog({ advisors }) {
       <button
         className={styles.primaryButton}
         type="button"
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={åpneSkjema}
       >
-        Be om en samtale
+        {bruker ? "Be om en samtale" : "Logg inn for å bestille"}
         <span aria-hidden="true">→</span>
       </button>
 
@@ -79,9 +109,8 @@ export default function BookingDialog({ advisors }) {
         </div>
 
         <p className={styles.dialogIntro}>
-          Velg rådgiver og fortell kort hva du ønsker å snakke om. E-postprogrammet
-          ditt åpnes med forespørselen klar til sending. Rådgiveren svarer for å
-          avtale tidspunkt.
+          Velg rådgiver, ønsket tidspunkt og fortell kort hva du ønsker å snakke om.
+          Forespørselen lagres og rådgiveren kan godkjenne eller avslå den.
         </p>
 
         <form className={styles.bookingForm} onSubmit={handleSubmit}>
@@ -110,6 +139,17 @@ export default function BookingDialog({ advisors }) {
             </select>
           </label>
 
+          <div className={styles.formGrid}>
+            <label>
+              Ønsket dato
+              <input name="date" type="date" required />
+            </label>
+            <label>
+              Ønsket tid
+              <input name="time" type="time" min="08:00" max="16:00" required />
+            </label>
+          </div>
+
           <label>
             Hva ønsker du å snakke om?
             <input name="topic" required />
@@ -128,9 +168,14 @@ export default function BookingDialog({ advisors }) {
               {formError}
             </p>
           )}
+          {suksess && (
+            <p className={styles.formSuccess} role="status">
+              {suksess}
+            </p>
+          )}
 
           <button className={styles.primaryButton} type="submit">
-            Åpne e-post og send forespørsel
+            {laster ? "Sender..." : "Send forespørsel"}
           </button>
         </form>
 
