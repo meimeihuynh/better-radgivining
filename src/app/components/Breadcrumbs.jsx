@@ -10,7 +10,7 @@ export default function Breadcrumbs({ pageLinks }) {
             {index < pageLinks.length - 1 ? (
               <PlaceholderLink>{label}</PlaceholderLink>
             ) : (
-              <span>{label}</span>
+              <span aria-current="page">{label}</span>
             )}
           </li>
         ))}

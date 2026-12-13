@@ -12,7 +12,12 @@ export function PlaceholderLink({ children, className }) {
 
 export function SchoolBrand({ className }) {
   return (
-    <PlaceholderLink className={className}>
+      <a
+      className={className}
+      href="https://www.hamar-katedral.vgs.no/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <Image
         className={styles.schoolLogo}
         src="/assets/hkLogo.png"
@@ -20,6 +25,6 @@ export function SchoolBrand({ className }) {
         width={176}
         height={62}
       />
-    </PlaceholderLink>
+    </a>
   );
 }
