@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import styles from './LoginForm.module.css';
 
 const STARTSIDE = {
   elev: '/mine-avtaler',
@@ -9,7 +10,7 @@ const STARTSIDE = {
   admin: '/radgiver',
 };
 
-export default function LoginForm({ tittel = 'Logg inn' }) {
+export default function LoginForm({ tittel = 'Logg inn', redirectTo = '/' }) {
   const router = useRouter();
   const [feil, setFeil] = useState('');
   const [laster, setLaster] = useState(false);
@@ -31,7 +32,8 @@ export default function LoginForm({ tittel = 'Logg inn' }) {
     setLaster(false);
 
     if (res.ok) {
-      router.push(STARTSIDE[svar.rolle] || '/');
+      const isLocal = redirectTo.startsWith('/') && !redirectTo.startsWith('//');
+      router.push(isLocal ? redirectTo : STARTSIDE[svar.rolle] || '/');
       router.refresh();
     } else {
       setFeil(svar.feil || 'Noe gikk galt');
@@ -39,21 +41,24 @@ export default function LoginForm({ tittel = 'Logg inn' }) {
   }
 
   return (
-    <form onSubmit={sendInn} className="space-y-4">
-      <h1 className="text-2xl font-bold">{tittel}</h1>
-      <div>
-        <label htmlFor="epost" className="block mb-1">E-post</label>
+    <form onSubmit={sendInn} className={styles.form}>
+      <div className={styles.heading}>
+        <p>Hamar katedralskole</p>
+        <h1>{tittel}</h1>
+        <span>Bruk din skolekonto for å logge inn.</span>
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="epost">E-post</label>
         <input id="epost" name="epost" type="email" required autoComplete="username"
-          className="w-full border rounded px-3 py-2" />
+          placeholder="navn@innlandetfylke.no" />
       </div>
-      <div>
-        <label htmlFor="passord" className="block mb-1">Passord</label>
+      <div className={styles.field}>
+        <label htmlFor="passord">Passord</label>
         <input id="passord" name="passord" type="password" required autoComplete="current-password"
-          className="w-full border rounded px-3 py-2" />
+          placeholder="Ditt passord" />
       </div>
-      {feil && <p role="alert" className="text-red-700">{feil}</p>}
-      <button type="submit" disabled={laster}
-        className="bg-green-800 text-white px-5 py-2 rounded disabled:opacity-60">
+      {feil && <p role="alert" className={styles.error}>{feil}</p>}
+      <button type="submit" disabled={laster} className={styles.submit}>
         {laster ? 'Logger inn...' : 'Logg inn'}
       </button>
     </form>
