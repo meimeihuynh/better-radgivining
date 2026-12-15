@@ -44,10 +44,20 @@ export async function POST(request) {
       return Response.json({ feil: 'Tidspunktet er ikke ledig' }, { status: 409 });
     }
 
+    const [[elev]] = await conn.query(
+      'SELECT navn, klassetrinn FROM bruker WHERE id = ?',
+      [bruker.id]
+    );
+    const detaljtekst = [
+      `Elev: ${elev?.navn || bruker.navn}`,
+      elev?.klassetrinn ? `Klasse: ${elev.klassetrinn}` : null,
+      tekst,
+    ].filter(Boolean).join('\n');
+
     const [res] = await conn.query(
       `INSERT INTO timeavtale (elev_id, radgiver_id, kategori_id, start_tid, slutt_tid, beskrivelse)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [bruker.id, radgiverId, kategoriId, `${dato} ${valgt.start}:00`, `${dato} ${valgt.slutt}:00`, tekst || null]
+      [bruker.id, radgiverId, kategoriId, `${dato} ${valgt.start}:00`, `${dato} ${valgt.slutt}:00`, detaljtekst || null]
     );
 
     // Varsler til Inbox: bekreftelse til eleven og beskjed til rådgiveren
