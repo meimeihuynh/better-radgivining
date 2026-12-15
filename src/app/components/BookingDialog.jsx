@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./MainContent.module.css";
 
@@ -10,6 +10,56 @@ export default function BookingDialog({ advisors, bruker }) {
   const [formError, setFormError] = useState("");
   const [suksess, setSuksess] = useState("");
   const [laster, setLaster] = useState(false);
+  const [radgivere, setRadgivere] = useState([]);
+  const [radgiverEpost, setRadgiverEpost] = useState("");
+  const [dato, setDato] = useState("");
+  const [slotter, setSlotter] = useState([]);
+  const [valgtTid, setValgtTid] = useState("");
+
+  const valgtRådgiver = useMemo(
+    () => radgivere.find((item) => item.epost === radgiverEpost),
+    [radgivere, radgiverEpost]
+  );
+
+  useEffect(() => {
+    fetch("/api/radgivere")
+      .then((response) => response.json())
+      .then((result) => setRadgivere(Array.isArray(result) ? result : []))
+      .catch(() => setRadgivere([]));
+  }, []);
+
+  useEffect(() => {
+    if (!valgtRådgiver || !dato) {
+      return;
+    }
+    let aktiv = true;
+    fetch(`/api/ledige-timer?radgiver_id=${valgtRådgiver.id}&dato=${dato}`)
+      .then((response) => response.json())
+      .then((result) => {
+        if (aktiv) {
+          setSlotter(Array.isArray(result) ? result : []);
+          setValgtTid("");
+        }
+      })
+      .catch(() => {
+        if (aktiv) setSlotter([]);
+      });
+    return () => {
+      aktiv = false;
+    };
+  }, [valgtRådgiver, dato]);
+
+  function velgRådgiver(event) {
+    setRadgiverEpost(event.target.value);
+    setSlotter([]);
+    setValgtTid("");
+  }
+
+  function velgDato(event) {
+    setDato(event.target.value);
+    setSlotter([]);
+    setValgtTid("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -18,26 +68,29 @@ export default function BookingDialog({ advisors, bruker }) {
     setLaster(true);
 
     const formData = new FormData(event.currentTarget);
-    const advisorEmail = formData.get("advisor");
-    const advisor = advisors.find((item) => item.email === advisorEmail);
-
-    if (!advisor) {
+    if (!valgtRådgiver) {
       setFormError("Velg en rådgiver før du sender forespørselen.");
       setLaster(false);
       return;
     }
+    if (!valgtTid) {
+      setFormError("Velg en ledig time.");
+      setLaster(false);
+      return;
+    }
 
-    const response = await fetch("/api/foresporsler", {
+    const response = await fetch("/api/time-avtaler", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        navn: formData.get("name"),
-        klasse: formData.get("class"),
-        emne: formData.get("topic"),
-        melding: formData.get("message"),
-        radgiverEpost: advisorEmail,
-        dato: formData.get("date"),
-        tid: formData.get("time"),
+        radgiver_id: valgtRådgiver.id,
+        kategori_id: 1,
+        dato,
+        start: valgtTid,
+        beskrivelse: [
+          `Emne: ${formData.get("topic")}`,
+          formData.get("message"),
+        ].filter(Boolean).join("\n"),
       }),
     });
     const result = await response.json().catch(() => ({}));
@@ -114,20 +167,14 @@ export default function BookingDialog({ advisors, bruker }) {
         </p>
 
         <form className={styles.bookingForm} onSubmit={handleSubmit}>
-          <div className={styles.formGrid}>
-            <label>
-              Navn
-              <input autoComplete="name" name="name" required />
-            </label>
-            <label>
-              Klasse
-              <input name="class" required />
-            </label>
-          </div>
-
           <label>
             Rådgiver
-            <select name="advisor" defaultValue="" required>
+            <select
+              name="advisor"
+              value={radgiverEpost}
+              onChange={velgRådgiver}
+              required
+            >
               <option value="" disabled>
                 Velg rådgiver
               </option>
@@ -139,16 +186,39 @@ export default function BookingDialog({ advisors, bruker }) {
             </select>
           </label>
 
-          <div className={styles.formGrid}>
-            <label>
-              Ønsket dato
-              <input name="date" type="date" required />
-            </label>
-            <label>
-              Ønsket tid
-              <input name="time" type="time" min="08:00" max="16:00" required />
-            </label>
-          </div>
+          <label>
+            Ønsket dato
+            <input
+              name="date"
+              type="date"
+              min={new Date().toISOString().slice(0, 10)}
+              value={dato}
+              onChange={velgDato}
+              required
+            />
+          </label>
+
+          {dato && valgtRådgiver && (
+            <fieldset className={styles.timePicker}>
+              <legend>Velg ledig tid</legend>
+              <p>Grå tider er utilgjengelige.</p>
+              <div className={styles.timeGrid}>
+                {slotter.map((slot) => (
+                  <button
+                    type="button"
+                    className={slot.tilgjengelig ? styles.availableTime : styles.unavailableTime}
+                    disabled={!slot.tilgjengelig}
+                    aria-pressed={valgtTid === slot.start}
+                    onClick={() => setValgtTid(slot.start)}
+                    key={slot.start}
+                  >
+                    {slot.start}–{slot.slutt}
+                  </button>
+                ))}
+              </div>
+              {!slotter.length && <p>Ingen tider er tilgjengelige denne dagen.</p>}
+            </fieldset>
+          )}
 
           <label>
             Hva ønsker du å snakke om?

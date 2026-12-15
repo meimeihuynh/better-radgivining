@@ -118,6 +118,25 @@
   text-underline-offset: 4px;
 }
 
+.resourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  color: var(--forest);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.resourceLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.resourceLink span {
+  font-size: 20px;
+}
+
 .heroHint {
   margin: 22px 0 0;
   color: var(--muted);
@@ -285,22 +304,25 @@
 }
 
 .advisorHeading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 82px;
-  padding-bottom: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--border);
 }
 
 .advisorPhoto {
-  width: 68px;
-  height: 96px;
-  flex: 0 0 auto;
-  border-radius: 4px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
   background: var(--green-soft);
   object-fit: cover;
   object-position: center 30%;
+}
+
+.advisorHeading > div {
+  text-align: center;
 }
 
 .advisorName {
@@ -506,6 +528,61 @@
   gap: 14px;
 }
 
+.timePicker {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #d5dedb;
+  border-radius: 8px;
+  background: #f7faf8;
+}
+
+.timePicker legend {
+  padding: 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.timePicker > p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.availableTime,
+.unavailableTime {
+  min-height: 42px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.availableTime {
+  border: 1px solid #158253;
+  color: #0c4e3e;
+  background: #edf8f1;
+  cursor: pointer;
+}
+
+.availableTime[aria-pressed="true"] {
+  color: #fff;
+  background: #158253;
+}
+
+.unavailableTime {
+  border: 1px solid #d2d7d4;
+  color: #808783;
+  background: #e6e8e7;
+  cursor: not-allowed;
+}
+
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -709,6 +786,10 @@
 
   .formGrid {
     grid-template-columns: 1fr;
+  }
+
+  .timeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bookingDialog {

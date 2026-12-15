@@ -19,6 +19,10 @@ export default function HeroSection({ advisors, bruker }) {
           <a className={styles.secondaryLink} href="#radgivere">
             Se rådgiverne
           </a>
+          <a className={styles.resourceLink} href="/ressurser">
+            Sjekk ressurser og verktøy
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
         <p className={styles.heroHint}>
           Usikker på hvem du skal snakke med? Resepsjonen hjelper deg videre.

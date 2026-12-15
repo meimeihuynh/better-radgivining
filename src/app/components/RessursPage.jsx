@@ -78,8 +78,8 @@ const categories = [
   "Nyttige eksterne nettsider og verktøy",
 ];
 
-export default function RessursPage() {
-  const [query, setQuery] = useState("");
+export default function RessursPage({ initialQuery = "" }) {
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("Alle");
 
   const filtered = useMemo(() => {

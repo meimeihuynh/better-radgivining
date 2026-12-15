@@ -67,6 +67,32 @@
   outline-offset: 2px;
 }
 
+.passwordField {
+  position: relative;
+}
+
+.passwordField input {
+  width: 100%;
+  padding-right: 68px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-width: 52px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: #0c4e3e;
+  background: #edf6f1;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
 .error {
   padding: 10px 12px;
   border-left: 3px solid #a32626;

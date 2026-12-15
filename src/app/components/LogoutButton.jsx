@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import styles from './Portal.module.css';
 
 export default function LogoutButton({ redirectTil }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export default function LogoutButton({ redirectTil }) {
   }
 
   return (
-    <button onClick={loggUt} className="border px-4 py-2 rounded">
+    <button type="button" onClick={loggUt} className={styles.portalLogout}>
       Logg ut
     </button>
   );

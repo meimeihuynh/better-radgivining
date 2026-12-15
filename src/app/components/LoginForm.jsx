@@ -14,6 +14,7 @@ export default function LoginForm({ tittel = 'Logg inn', redirectTo = '/' }) {
   const router = useRouter();
   const [feil, setFeil] = useState('');
   const [laster, setLaster] = useState(false);
+  const [visPassord, setVisPassord] = useState(false);
 
   async function sendInn(e) {
     e.preventDefault();
@@ -54,8 +55,21 @@ export default function LoginForm({ tittel = 'Logg inn', redirectTo = '/' }) {
       </div>
       <div className={styles.field}>
         <label htmlFor="passord">Passord</label>
-        <input id="passord" name="passord" type="password" required autoComplete="current-password"
-          placeholder="Ditt passord" />
+        <div className={styles.passwordField}>
+          <input id="passord" name="passord"
+            type={visPassord ? 'text' : 'password'}
+            required autoComplete="current-password"
+            placeholder="Ditt passord" />
+          <button
+            type="button"
+            className={styles.passwordToggle}
+            aria-label={visPassord ? 'Skjul passord' : 'Vis passord'}
+            aria-pressed={visPassord}
+            onClick={() => setVisPassord((forrige) => !forrige)}
+          >
+            {visPassord ? 'Skjul' : 'Vis'}
+          </button>
+        </div>
       </div>
       {feil && <p role="alert" className={styles.error}>{feil}</p>}
       <button type="submit" disabled={laster} className={styles.submit}>

@@ -11,7 +11,7 @@ function AdvisorCard({ advisor }) {
           alt={`Portrett av ${advisor.name}`}
           width={300}
           height={420}
-          sizes="(max-width: 580px) 68px, 80px"
+          sizes="(max-width: 580px) 104px, 112px"
         />
         <div>
           <h3 className={styles.advisorName}>{advisor.name}</h3>

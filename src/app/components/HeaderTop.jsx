@@ -3,6 +3,9 @@ import { SchoolBrand } from "./Shared";
 import { hentBruker } from "@/lib/auth";
 import pool from "@/lib/db";
 import Link from "next/link";
+import BackToHome from "./BackToHome";
+import ProfileMenu from "./ProfileMenu";
+import LoginLink from "./LoginLink";
 
 export default async function HeaderTop() {
   const bruker = await hentBruker();
@@ -15,26 +18,23 @@ export default async function HeaderTop() {
     uleste = result.antall;
   }
 
-  const portal = bruker?.rolle === 'elev' ? '/mine-avtaler' : '/radgiver';
-
   return (
     <div className={styles.headerInner}>
-      <SchoolBrand className={styles.brand} />
+      <div className={styles.brandArea}>
+        <BackToHome />
+        <SchoolBrand className={styles.brand} />
+      </div>
 
       <div className={styles.headerActions}>
         {bruker ? (
           <>
-            <Link className={styles.accountLink} href={portal}>
-              Min portal
-            </Link>
             <Link className={styles.inboxLink} href="/inbox">
               Inbox{uleste > 0 && <span className={styles.inboxBadge}>{uleste}</span>}
             </Link>
+            <ProfileMenu navn={bruker.navn} rolle={bruker.rolle} />
           </>
         ) : (
-          <Link className={styles.loginButton} href="/logg-inn">
-            Logg inn
-          </Link>
+          <LoginLink />
         )}
         <details className={styles.headerPopover}>
           <summary aria-label="Åpne søk">
@@ -44,7 +44,7 @@ export default async function HeaderTop() {
             </svg>
             <span>Søk</span>
           </summary>
-          <form className={styles.searchForm} action="#">
+          <form className={styles.searchForm} action="/ressurser" method="get">
             <label htmlFor="site-search">Søk på nettsiden</label>
             <div>
               <input id="site-search" name="q" type="search" />

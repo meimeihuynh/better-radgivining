@@ -3,7 +3,7 @@ import { PlaceholderLink } from "./Shared";
 
 const headerLinks = [
   { label: "Utdanningstilbud", href: "/ressurser" },
-  { label: "For elever", href: "#" },
+  { label: "For elever", href: "/mine-avtaler" },
   { label: "Om skolen", href: "#" },
   { label: "Kontakt oss", href: "#" },
 ];
