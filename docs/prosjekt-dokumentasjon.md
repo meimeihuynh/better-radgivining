@@ -25,6 +25,14 @@ flowchart LR
 - `src/app` inneholder sider, layout og API-ruter.
 - `src/app/components` inneholder gjenbrukbare klient-/serverkomponenter.
 - `/inbox` viser brukerens varsler og lar brukeren markere enkeltmeldinger som lest.
+- Alle sider har en felles header med tilbakeknapp, innlogging/profil og Inbox.
+- Elev- og rådgiverportalene bruker faner og viser neste kommende avtale øverst.
+- Portal-fanen viser bare valgt seksjon, slik at øvrig informasjon skjules.
+- Rådgiverkalenderen bruker samme tilgjengelighetsdata som elevbooking.
+- Kalenderen viser 28 dager om gangen og kan navigeres frem for booking flere uker i forveien.
+- Alle forespørsler og avtaler har en «Vis detaljer»-dialog med data fra bestillingsskjemaet.
+- Full CRUD er tilgjengelig gjennom API-er for timeavtaler; godkjente avtaler endres via godkjenningsflyten.
+- Registrering har egen responsiv skoleprofil og validerer skoleadresse.
 - `src/lib/auth.js` håndterer sesjoner og rollebasert tilgang.
 - `src/lib/db.js` oppretter MariaDB-poolen.
 - `src/lib/avtale.js` samler validering og tilgjengelighetskontroll.
@@ -156,6 +164,12 @@ Den faktiske databasen bruker `timeavtale` for både forespørsel og godkjent av
 | `PATCH /api/endringer/[id]` | mottaker eller opphavsperson | Godkjenn, avslå eller trekk tilbake |
 | `PATCH /api/avtaler/[id]` | elev/rådgiver | Avbestill egen avtale |
 | `PATCH /api/inbox/[id]` | innlogget bruker | Marker egen melding som lest |
+| `GET /api/time-avtaler/[id]` | avtaleens parter/admin | Les avtalen |
+| `PATCH /api/time-avtaler/[id]` | avtaleens parter/admin | Rediger ventende forespørsel; godkjente avtaler bruker godkjenningsflyten |
+| `DELETE /api/time-avtaler/[id]` | avtaleens parter/admin | Avbestill uten å slette historikk |
+| `GET /api/ledige-timer` | alle brukere | Vis tilgjengelige og utilgjengelige bookbare tider |
+| `GET /api/tilgjengelighet` | rådgiver | Hent kalender for egen tilgjengelighet |
+| `POST /api/tilgjengelighet` | rådgiver | Blokker eller åpne egen time |
 
 Ved godkjenning av en endring låses avtalen og tilgjengeligheten, tidspunktet kontrolleres på nytt, og avtale, endringsstatus, historikk og Inbox oppdateres i samme transaksjon. Hvis forslaget avslås, står den opprinnelige avtalen uendret.
 
@@ -165,6 +179,8 @@ Ved godkjenning av en endring låses avtalen og tilgjengeligheten, tidspunktet k
 - Sesjonstoken lagres kun som SHA-256-hash i databasen.
 - Sesjonscookie er HttpOnly, SameSite=Lax og kan settes som Secure med `COOKIE_SECURE=true`.
 - Server-side kontroller begrenser sider og API-ruter etter rolle. Hovedsidens bookingknapp sender uinnloggede brukere til innlogging; API-et avviser også direkte forespørsler uten elevsesjon.
+
+Innlogging husker siden brukeren kom fra og sender brukeren tilbake etter vellykket autentisering. Profilmenyen viser navn og rolle og gir tilgang til portal, Inbox og utlogging.
 - API-er kontrollerer eierforhold før avtaler eller forespørsler behandles.
 - SQL-spørringer bruker parametre.
 - Følsomme felt har lengdebegrensninger og inputvalidering.

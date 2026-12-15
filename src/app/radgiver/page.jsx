@@ -5,6 +5,10 @@ import AvtaleHandlinger, {
   Endringsforslag,
   EndringsSvar,
 } from '../components/AvtaleHandlinger';
+import AvtaleCrudActions from '../components/AvtaleCrudActions';
+import AvtaleDetaljer from '../components/AvtaleDetaljer';
+import PortalTabs from '../components/PortalTabs';
+import Tilgjengelighetskalender from '../components/Tilgjengelighetskalender';
 import pool from '@/lib/db';
 import styles from '../components/Portal.module.css';
 
@@ -16,8 +20,10 @@ export default async function Radgiverportal() {
   if (bruker.rolle === 'admin') {
     [foresporsler] = await pool.query(
       `SELECT f.id, f.beskrivelse, f.start_tid, f.slutt_tid, f.status, f.opprettet,
+              elev.navn AS elev_navn, elev.klassetrinn AS klasse,
               rb.navn AS radgiver_navn
        FROM timeavtale f
+       JOIN bruker elev ON elev.id = f.elev_id
        JOIN radgiver r ON r.id = f.radgiver_id
        JOIN bruker rb ON rb.id = r.bruker_id
        WHERE f.status = 'venter'
@@ -25,8 +31,10 @@ export default async function Radgiverportal() {
     );
   } else {
     [foresporsler] = await pool.query(
-      `SELECT f.id, f.beskrivelse, f.start_tid, f.slutt_tid, f.status, f.opprettet
+      `SELECT f.id, f.beskrivelse, f.start_tid, f.slutt_tid, f.status, f.opprettet,
+              elev.navn AS elev_navn, elev.klassetrinn AS klasse
        FROM timeavtale f
+       JOIN bruker elev ON elev.id = f.elev_id
        JOIN radgiver r ON r.id = f.radgiver_id
        WHERE r.bruker_id = ? AND f.status = 'venter'
        ORDER BY f.opprettet DESC`,
@@ -40,8 +48,9 @@ export default async function Radgiverportal() {
   let meldinger;
   if (bruker.rolle === 'admin') {
     [avtaler] = await pool.query(
-      `SELECT a.id, a.start_tid, a.slutt_tid, a.status,
-              elev.navn AS elev_navn, rb.navn AS radgiver_navn
+      `SELECT a.id, a.start_tid, a.slutt_tid, a.status, a.beskrivelse,
+              elev.navn AS elev_navn, elev.klassetrinn AS klasse,
+              rb.navn AS radgiver_navn
        FROM timeavtale a
        JOIN bruker elev ON elev.id = a.elev_id
        JOIN radgiver r ON r.id = a.radgiver_id
@@ -68,8 +77,8 @@ export default async function Radgiverportal() {
     );
   } else {
     [avtaler] = await pool.query(
-      `SELECT a.id, a.start_tid, a.slutt_tid, a.status,
-              elev.navn AS elev_navn
+      `SELECT a.id, a.start_tid, a.slutt_tid, a.status, a.beskrivelse,
+              elev.navn AS elev_navn, elev.klassetrinn AS klasse
        FROM timeavtale a
        JOIN bruker elev ON elev.id = a.elev_id
        JOIN radgiver r ON r.id = a.radgiver_id
@@ -101,6 +110,27 @@ export default async function Radgiverportal() {
       [bruker.id]
     );
   }
+  const [[nesteAvtale]] = await pool.query(
+    bruker.rolle === 'admin'
+      ? `SELECT a.id, a.start_tid, a.slutt_tid, a.beskrivelse, a.status,
+                elev.navn AS elev_navn, rb.navn AS radgiver_navn
+         FROM timeavtale a
+         JOIN bruker elev ON elev.id = a.elev_id
+         JOIN radgiver r ON r.id = a.radgiver_id
+         JOIN bruker rb ON rb.id = r.bruker_id
+         WHERE a.status = 'godtatt' AND a.start_tid >= NOW()
+         ORDER BY a.start_tid ASC
+         LIMIT 1`
+      : `SELECT a.id, a.start_tid, a.slutt_tid, a.beskrivelse, a.status,
+                elev.navn AS elev_navn, elev.klassetrinn AS klasse
+         FROM timeavtale a
+         JOIN bruker elev ON elev.id = a.elev_id
+         JOIN radgiver r ON r.id = a.radgiver_id
+         WHERE r.bruker_id = ? AND a.status = 'godtatt' AND a.start_tid >= NOW()
+         ORDER BY a.start_tid ASC
+         LIMIT 1`,
+    bruker.rolle === 'admin' ? [] : [bruker.id]
+  );
   [meldinger] = await pool.query(
     `SELECT id, type, tittel, tekst, lest, opprettet
      FROM melding
@@ -120,6 +150,48 @@ export default async function Radgiverportal() {
         <LogoutButton redirectTil="/logg-inn" />
       </div>
 
+      <div className={styles.summaryGrid} aria-label="Oversikt over portalen">
+        <article className={styles.summaryCard}>
+          <strong>{nesteAvtale ? '1' : '0'}</strong>
+          <span>Kommende avtaler</span>
+        </article>
+        <article className={styles.summaryCard}>
+          <strong>{foresporsler.length}</strong>
+          <span>Ventende forespørsler</span>
+        </article>
+        <article className={styles.summaryCard}>
+          <strong>{meldinger.filter((item) => !item.lest).length}</strong>
+          <span>Uleste varsler</span>
+        </article>
+      </div>
+
+      <PortalTabs items={[
+        { id: 'oversikt', label: 'Oversikt' },
+        { id: 'foresporsler', label: 'Forespørsler' },
+        { id: 'avtaler', label: 'Avtaler' },
+        { id: 'endringer', label: 'Endringer' },
+        ...(bruker.rolle === 'admin' ? [] : [{ id: 'kalender', label: 'Kalender' }]),
+        { id: 'inbox', label: 'Inbox' },
+        { id: 'historikk', label: 'Historikk' },
+      ]}>
+
+      <section id="oversikt" className={styles.section}>
+        <h2 className={styles.sectionTitle}>Neste avtale</h2>
+        {nesteAvtale ? (
+          <article className={styles.nextAppointment}>
+            <p>Neste time med</p>
+            <h2>{nesteAvtale.elev_navn}</h2>
+            {nesteAvtale.radgiver_navn && <p>Rådgiver: {nesteAvtale.radgiver_navn}</p>}
+            <strong>{new Date(nesteAvtale.start_tid).toLocaleString('nb-NO')}</strong>
+            <span>til {new Date(nesteAvtale.slutt_tid).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}</span>
+            <div className={styles.actionRow}>
+              <AvtaleDetaljer avtale={nesteAvtale} />
+            </div>
+          </article>
+        ) : <p className={styles.empty}>Det er ingen kommende avtaler.</p>}
+      </section>
+
+      <section id="foresporsler" className={styles.section}>
       <h2 className={styles.sectionTitle}>Ventende forespørsler</h2>
       {foresporsler.length ? (
         <div className={styles.grid}>
@@ -129,12 +201,20 @@ export default async function Radgiverportal() {
               <p>{foresporsel.beskrivelse}</p>
               <p>Ønsket: {new Date(foresporsel.start_tid).toLocaleString('nb-NO')}</p>
               {foresporsel.radgiver_navn && <p>Rådgiver: {foresporsel.radgiver_navn}</p>}
+              <div className={styles.actionRow}>
+                <AvtaleDetaljer avtale={foresporsel} />
+              </div>
               <AvtaleHandlinger foresporselId={foresporsel.id} />
+              {bruker.rolle !== 'admin' && (
+                <AvtaleCrudActions avtale={foresporsel} />
+              )}
             </article>
           ))}
         </div>
       ) : <p className={styles.empty}>Det er ingen ventende forespørsler.</p>}
+      </section>
 
+      <section id="avtaler" className={styles.section}>
       <h2 className={styles.sectionTitle}>Avtaler</h2>
       {avtaler.length ? (
         <div className={styles.grid}>
@@ -144,6 +224,9 @@ export default async function Radgiverportal() {
               {avtale.radgiver_navn && <p>Rådgiver: {avtale.radgiver_navn}</p>}
               <p>{new Date(avtale.start_tid).toLocaleString('nb-NO')}–{new Date(avtale.slutt_tid).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}</p>
               <span className={styles.status}>{avtale.status}</span>
+              <div className={styles.actionRow}>
+                <AvtaleDetaljer avtale={avtale} />
+              </div>
               {avtale.status === 'godtatt' && bruker.rolle !== 'admin' && (
                 <div className={styles.actionRow}>
                   <Endringsforslag avtaleId={avtale.id} />
@@ -154,7 +237,9 @@ export default async function Radgiverportal() {
           ))}
         </div>
       ) : <p className={styles.empty}>Det er ingen avtaler.</p>}
+      </section>
 
+      <section id="endringer" className={styles.section}>
       <h2 className={styles.sectionTitle}>Ventende endringsforslag</h2>
       {endringer.length ? (
         <div className={styles.grid}>
@@ -174,7 +259,19 @@ export default async function Radgiverportal() {
           ))}
         </div>
       ) : <p className={styles.empty}>Det er ingen ventende endringsforslag.</p>}
+      </section>
 
+      {bruker.rolle !== 'admin' && (
+        <section id="kalender" className={styles.section}>
+          <h2 className={styles.sectionTitle}>Tilgjengelighet</h2>
+          <p className={styles.sectionIntro}>
+            Klikk på en tilgjengelig time for å blokkere den. Klikk på en grå time for å åpne den igjen.
+          </p>
+          <Tilgjengelighetskalender />
+        </section>
+      )}
+
+      <section id="inbox" className={styles.section}>
       <h2 className={styles.sectionTitle}>Inbox og varsler</h2>
       {meldinger.length ? (
         <div className={styles.messages}>
@@ -187,7 +284,9 @@ export default async function Radgiverportal() {
           ))}
         </div>
       ) : <p className={styles.empty}>Inboxen er tom.</p>}
+      </section>
 
+      <section id="historikk" className={styles.section}>
       <h2 className={styles.sectionTitle}>Avtalehistorikk</h2>
       {historikk.length ? (
         <div className={styles.history}>
@@ -200,6 +299,8 @@ export default async function Radgiverportal() {
           ))}
         </div>
       ) : <p className={styles.empty}>Ingen historikk er registrert.</p>}
+      </section>
+      </PortalTabs>
     </main>
   );
 }

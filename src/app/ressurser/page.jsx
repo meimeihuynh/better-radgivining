@@ -4,6 +4,8 @@ export const metadata = {
   title: "Ressurser for utdanningsvalg | Hamar katedralskole",
 };
 
-export default function Ressurser() {
-  return <RessursPage />;
+export default async function Ressurser({ searchParams }) {
+  const params = await searchParams;
+  const initialQuery = typeof params.q === 'string' ? params.q : '';
+  return <RessursPage initialQuery={initialQuery} />;
 }

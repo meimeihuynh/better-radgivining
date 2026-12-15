@@ -1,7 +1,7 @@
 import { krevRolle } from '@/lib/auth';
 import pool from '@/lib/db';
 import LogoutButton from '../components/LogoutButton';
-import InboxActions from '../components/InboxActions';
+import InboxActions, { MarkAllInboxActions } from '../components/InboxActions';
 import styles from '../components/Portal.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,9 @@ export default async function Inbox() {
         </div>
         <LogoutButton redirectTil="/logg-inn" />
       </div>
+      <MarkAllInboxActions
+        antallUleste={meldinger.filter((melding) => !melding.lest).length}
+      />
 
       {meldinger.length ? (
         <div className={styles.messages}>

@@ -14,6 +14,15 @@ body {
   overflow-x: clip;
 }
 
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 2px solid #078d58;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}
+
 body {
   min-height: 100vh;
   margin: 0;

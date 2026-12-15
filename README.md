@@ -15,17 +15,6 @@ Next.js-applikasjon for timebestilling og veiledning ved Hamar katedralskole.
 1. Installer Node.js LTS og npm.
 2. Installer avhengigheter med `npm install`.
 3. Opprett `.env.local` med:
-
-```dotenv
-DB_HOST=127.0.0.1
-DB_PORT=3307
-DB_USER=<databasebruker>
-DB_PASSWORD=<databasepassord>
-DB_NAME=<databasenavn>
-SEED_PASSWORD=<testpassord>
-COOKIE_SECURE=false
-```
-
 4. Start SSH-tunnelen til MariaDB.
 5. La en MariaDB-administrator kjøre `scripts/database-migration.sql` én gang.
 6. Kjør `npm run db:schema` for å kontrollere skjemaet.
@@ -51,12 +40,19 @@ Bruk kun testkontoer og testdata lokalt. Ikke commit `.env.local` eller andre he
 - `/mine-avtaler` - elevportal
 - `/radgiver` - rådgiver- og administratorportal
 - `/inbox` - varsler for pålogget bruker
+- `/registrer` - opprett elevkonto
 - `POST /api/foresporsler` - opprett timeforespørsel
 - `PATCH /api/foresporsler/[id]` - godkjenn eller avslå forespørsel
 - `POST /api/endringer` - foreslå ny avtaletid
 - `PATCH /api/endringer/[id]` - godkjenn, avslå eller trekk tilbake forslag
 - `PATCH /api/avtaler/[id]` - avbestill avtale
 - `PATCH /api/inbox/[id]` - marker melding som lest
+- `GET /api/time-avtaler/[id]` - les avtale hvis brukeren har tilgang
+- `PATCH /api/time-avtaler/[id]` - rediger ventende avtale eller administrativ avtale
+- `DELETE /api/time-avtaler/[id]` - avbestill avtale uten å slette historikken
+- `GET /api/ledige-timer` - hent tilgjengelige og utilgjengelige tider for elevbooking
+- `GET /api/tilgjengelighet` - hent rådgiverens kalender for valgt dato
+- `POST /api/tilgjengelighet` - blokker eller åpne en time som rådgiver
 
 ## Databasemodell
 
