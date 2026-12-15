@@ -4,14 +4,15 @@ import Breadcrumbs from "./components/Breadcrumbs";
 import MainContent from "./components/MainContent";
 import SiteFooter from "./components/SiteFooter";
 import advisors from "./data/advisors";
+import schoolLinks from "./data/schoolLinks";
 import { hentBruker } from "@/lib/auth";
 
 const pageLinks = [
-  "Forsiden",
-  "Hovedmeny",
-  "For elever",
-  "Elevtjenesten og PPT",
-  "Utdannings- og yrkesrådgiver",
+  { label: "Forsiden", href: schoolLinks.home },
+  { label: "Hovedmeny", href: schoolLinks.mainMenu },
+  { label: "For elever", href: schoolLinks.students },
+  { label: "Elevtjenesten og PPT", href: schoolLinks.studentServices },
+  { label: "Utdannings- og yrkesrådgiver" },
 ];
 
 export default async function Home() {

@@ -1,11 +1,11 @@
 import styles from "../page.module.css";
-import { PlaceholderLink } from "./Shared";
+import schoolLinks from "../data/schoolLinks";
 
 const headerLinks = [
-  { label: "Utdanningstilbud", href: "/ressurser" },
-  { label: "For elever", href: "/mine-avtaler" },
-  { label: "Om skolen", href: "#" },
-  { label: "Kontakt oss", href: "#" },
+  { label: "Utdanningstilbud", href: schoolLinks.education },
+  { label: "For elever", href: schoolLinks.students },
+  { label: "Om skolen", href: schoolLinks.about },
+  { label: "Kontakt oss", href: schoolLinks.contact },
 ];
 
 export default function HeaderCategories() {
@@ -14,7 +14,7 @@ export default function HeaderCategories() {
       <ul className={styles.headerNavLinks}>
         {headerLinks.map(({ label, href }) => (
           <li key={label}>
-            <PlaceholderLink href={href}>{label}</PlaceholderLink>
+            <a href={href}>{label}</a>
           </li>
         ))}
       </ul>

@@ -1,13 +1,14 @@
 import styles from "../page.module.css";
-import { PlaceholderLink, SchoolBrand } from "./Shared";
+import { SchoolBrand } from "./Shared";
+import schoolLinks from "../data/schoolLinks";
 
 const schools = [
-  "Elverum videregående skole",
-  "Gjøvik videregående skole",
-  "Hamar katedralskole",
-  "Lillehammer videregående skole",
-  "Ringsaker videregående skole",
-  "Vinstra vidaregåande skule",
+  { name: "Elverum videregående skole" },
+  { name: "Gjøvik videregående skole" },
+  { name: "Hamar katedralskole", href: schoolLinks.home },
+  { name: "Lillehammer videregående skole" },
+  { name: "Ringsaker videregående skole" },
+  { name: "Vinstra vidaregåande skule" },
 ];
 
 export default function SiteFooter() {
@@ -20,32 +21,32 @@ export default function SiteFooter() {
 
         <div className={styles.footerColumns}>
           <section>
-            <h2>Kontakt skolen</h2>
+            <h2><a href={schoolLinks.contact}>Kontakt skolen</a></h2>
             <p>Telefon: 62 54 42 00</p>
-            <p><PlaceholderLink>Send e-post</PlaceholderLink></p>
+            <p><a href={schoolLinks.contact}>Send e-post</a></p>
             <p><strong>Besøksadresse</strong><br />Ringgata 235<br />2315 Hamar</p>
-            <p><PlaceholderLink>Finn oss på kartet</PlaceholderLink></p>
+            <p><a href={schoolLinks.contact}>Finn oss på kartet</a></p>
           </section>
           <section>
             <h2>Skoler i Innlandet</h2>
             <div className={styles.schoolLinks}>
-              {schools.map((school) => (
-                <PlaceholderLink key={school}>{school}</PlaceholderLink>
+              {schools.map(({ name, href }) => (
+                href ? <a href={href} key={name}>{name}</a> : <span key={name}>{name}</span>
               ))}
             </div>
           </section>
           <section>
             <h2>Følg oss</h2>
-            <p><PlaceholderLink>Facebook</PlaceholderLink></p>
-            <p><PlaceholderLink>Instagram</PlaceholderLink></p>
-            <p><PlaceholderLink>Innlandet fylkeskommune</PlaceholderLink></p>
+            <p>Facebook</p>
+            <p>Instagram</p>
+            <p>Innlandet fylkeskommune</p>
           </section>
         </div>
 
         <nav className={styles.legalLinks} aria-label="Informasjon">
-          <PlaceholderLink>Personvern</PlaceholderLink>
-          <PlaceholderLink>Informasjonskapsler</PlaceholderLink>
-          <PlaceholderLink>Tilgjengelighet</PlaceholderLink>
+          <span>Personvern</span>
+          <span>Informasjonskapsler</span>
+          <span>Tilgjengelighet</span>
         </nav>
       </div>
     </footer>

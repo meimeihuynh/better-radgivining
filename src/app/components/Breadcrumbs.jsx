@@ -1,14 +1,13 @@
 import styles from "../page.module.css";
-import { PlaceholderLink } from "./Shared";
 
 export default function Breadcrumbs({ pageLinks }) {
   return (
     <nav className={styles.breadcrumbs}>
       <ol>
-        {pageLinks.map((label, index) => (
+        {pageLinks.map(({ label, href }, index) => (
           <li key={label}>
             {index < pageLinks.length - 1 ? (
-              <PlaceholderLink>{label}</PlaceholderLink>
+              <a href={href}>{label}</a>
             ) : (
               <span aria-current="page">{label}</span>
             )}

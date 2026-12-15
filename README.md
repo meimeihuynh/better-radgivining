@@ -58,6 +58,8 @@ Bruk kun testkontoer og testdata lokalt. Ikke commit `.env.local` eller andre he
 
 Se [prosjekt-dokumentasjonen](docs/prosjekt-dokumentasjon.md) for ER-diagram, relasjoner, sikkerhetsrefleksjon og driftoppsett.
 
+Se også [kodeoppbygning og teknisk dokumentasjon](docs/kodeoppbygning.md) for filstruktur, komponenter, CSS-prinsipper, dataflyt, skript og praktiske vedlikeholdspunkter.
+
 ## Produksjon
 
 Applikasjonen kan ikke publiseres som ren statisk HTML fordi den bruker server-side autentisering, databaseforespørsler og API-ruter. Produksjonen må derfor kjøre Next.js sin produksjonsserver bak Nginx eller Apache, med egen miljøkonfigurasjon og MariaDB-tilgang uten SSH-tunnel.
